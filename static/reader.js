@@ -95,7 +95,7 @@ async function openBook() {
       $('#toc').hidden = !chapters.childElementCount;
       page.replaceChildren(content);
     } catch {
-      page.textContent = 'Книга недоступна. Проверьте подключение и войдите заново.';
+      page.textContent = 'Книга недоступна. Проверьте подключение и обновите страницу.';
       return;
     }
   }

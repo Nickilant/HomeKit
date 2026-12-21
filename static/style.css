@@ -205,7 +205,8 @@ small{display:block;font-size:13px;color:var(--muted);margin-top:10px;font-weigh
 }
 @media(max-width:1000px){
  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 16px}
- .account .install{display:none}
+ .account:has(.dropdown) .install{display:none}
+ .account .install{padding:8px;min-height:36px}
  .menu [data-install]{display:flex}
  .empty{min-height:440px;background-position:0,140% 50%;background-size:100% 100%,80% 100%}
  .empty>div{width:44%}

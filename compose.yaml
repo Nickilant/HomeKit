@@ -5,6 +5,7 @@ x-runtime: &runtime
   environment:
     SITE_DOMAIN: ${SITE_DOMAIN:-}
     LAN_HOST: ${LAN_HOST:-}
+    REQUIRE_LOGIN: "${REQUIRE_LOGIN:-0}"
   volumes:
     - state:/storage/state
     - media:/storage/media

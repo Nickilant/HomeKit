@@ -15,7 +15,7 @@
 </head>
 <body>
 {% include "icons.html" %}
-{% if user.is_authenticated %}
+{% if not request.login_required or user.is_authenticated %}
 <header class="top"><div class="wrap bar">
 <a class="brand" href="/"><img src="/static/logo.svg" alt="">HomeKit</a>
 <nav>
@@ -24,12 +24,14 @@
 </nav>
 <div class="account">
  <button class="install quiet" data-install><svg><use href="#install"/></svg>Установить</button>
+ {% if request.login_required %}
  <details class="dropdown"><summary aria-label="Меню пользователя"><svg><use href="#user"/></svg></summary>
  <div class="menu">
  <button data-install><svg><use href="#install"/></svg>Установить</button>
  <a href="/password/"><svg><use href="#lock"/></svg>Сменить пароль</a>
  <form method="post" action="/logout/">{% csrf_token %}<button><svg><use href="#exit"/></svg>Выйти</button></form>
  </div></details>
+ {% endif %}
 </div>
 </div></header>
 {% endif %}

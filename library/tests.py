@@ -6,6 +6,7 @@ from zipfile import ZipFile
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from PIL import Image
 
@@ -13,14 +14,13 @@ from .books import read_book
 from .models import Genre, Item, Progress
 
 
-@override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+@override_settings(REQUIRE_LOGIN=False, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
 class LibraryTests(TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.enterContext(override_settings(MEDIA_ROOT=Path(folder.name)))
         self.user = get_user_model().objects.create_user("owner", password="example-test-pass")
-        self.client.force_login(self.user)
 
     def add_book(self):
         image = io.BytesIO()
@@ -33,7 +33,34 @@ class LibraryTests(TestCase):
         self.assertEqual(response.status_code, 302)
         return Item.objects.get()
 
+    def test_open_library_and_old_login_links(self):
+        book = self.add_book()
+        for url in ["/", "/login/?next=/", "/password/", "/logout/"]:
+            self.assertRedirects(self.client.get(url), "/movies/")
+        response = Client().get("/books/")
+        self.assertContains(response, book.title)
+        self.assertContains(response, "Установить")
+        self.assertNotContains(response, "Сменить пароль")
+        self.assertNotContains(response, "/logout/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_owner_created_without_password(self):
+        with tempfile.TemporaryDirectory() as folder, self.settings(STATE=Path(folder)):
+            self.user.delete()
+            call_command("owner")
+            owner = get_user_model().objects.get(username="owner")
+            self.assertFalse(owner.has_usable_password())
+            self.assertFalse((Path(folder) / "initial-password").exists())
+            with self.settings(REQUIRE_LOGIN=True):
+                call_command("owner", stdout=io.StringIO())
+                owner.refresh_from_db()
+                self.assertTrue(owner.check_password((Path(folder) / "initial-password").read_text().strip()))
+            call_command("owner")
+            self.assertEqual(get_user_model().objects.get().pk, owner.pk)
+
+    @override_settings(REQUIRE_LOGIN=True)
     def test_requires_login_for_pages_and_files(self):
+        self.client.force_login(self.user)
         item = self.add_book()
         guest = Client()
         for url in ["/movies/", "/books/", item.get_absolute_url(), "/item/1/file/cover/",
@@ -47,7 +74,6 @@ class LibraryTests(TestCase):
 
     def test_csrf(self):
         strict = Client(enforce_csrf_checks=True)
-        strict.force_login(self.user)
         self.assertEqual(strict.post("/movies/add/", {}).status_code, 403)
 
     def test_upload_filter_edit_delete(self):
@@ -89,7 +115,7 @@ class LibraryTests(TestCase):
         for position in ("NaN", "-1", "1.1", "Infinity"):
             self.assertEqual(self.client.post(url, {"position": position, "percent": 10}).status_code, 400)
         self.assertEqual(self.client.post(url, {"position": 0.42, "percent": 42}).status_code, 204)
-        self.assertContains(self.client.get(book.get_absolute_url()), 'data-position="0.42"')
+        self.assertContains(Client().get(book.get_absolute_url()), 'data-position="0.42"')
         self.assertEqual(Progress.objects.get().user, self.user)
 
     def test_fb2_text_only(self):

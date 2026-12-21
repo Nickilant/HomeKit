@@ -2,6 +2,7 @@ import math
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.core.cache import cache
 from django.core.paginator import Paginator
@@ -46,6 +47,13 @@ class Password(PasswordChangeView):
         return result
 
 
+def progress_owner(request):
+    # Keep the original owner's bookmarks across changes to the login setting.
+    if settings.REQUIRE_LOGIN:
+        return request.user
+    return get_user_model().objects.only("pk").get(username="owner")
+
+
 def kind_name(kind):
     if kind not in ("movies", "books"):
         raise Http404
@@ -63,7 +71,7 @@ def catalog(request, kind):
         items = items.filter(search_title__contains=q.casefold())
     if selected:
         items = items.filter(genres=selected)
-    progress = Progress.objects.filter(user=request.user, item=OuterRef("pk"))
+    progress = Progress.objects.filter(user=progress_owner(request), item=OuterRef("pk"))
     items = items.annotate(percent=Subquery(progress.values("percent")[:1]))
     page = Paginator(items, 36).get_page(request.GET.get("page"))
     return render(request, "catalog.html", {
@@ -98,7 +106,7 @@ def editor(request, kind=None, pk=None):
 
 def detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
-    progress = item.progress.filter(user=request.user).first()
+    progress = item.progress.filter(user=progress_owner(request)).first()
     return render(request, "detail.html", {"item": item, "kind": item.kind, "progress": progress})
 
 
@@ -134,7 +142,7 @@ def save_progress(request, pk):
             raise ValueError
     except (KeyError, ValueError):
         return HttpResponse(status=400)
-    Progress.objects.update_or_create(user=request.user, item=item,
+    Progress.objects.update_or_create(user=progress_owner(request), item=item,
                                       defaults={"position": position, "percent": percent})
     return HttpResponse(status=204)
 

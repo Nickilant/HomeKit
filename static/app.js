@@ -50,7 +50,7 @@ function saveProgress(position, percent) {
     if ($('.toast')) return;
     const warning = document.createElement('div');
     warning.className = 'toast';
-    warning.textContent = 'Прогресс не сохранён. Проверьте соединение и вход в аккаунт.';
+    warning.textContent = 'Прогресс не сохранён. Проверьте соединение и обновите страницу.';
     document.body.append(warning);
     setTimeout(() => warning.remove(), 5000);
   });
@@ -112,7 +112,7 @@ if (form) {
     xhr.onload = () => {
       if (xhr.response?.url) location.assign(xhr.response.url);
       else if (xhr.response?.errors) showError(Object.values(xhr.response.errors).flat().join(' '));
-      else if ([401, 403].includes(xhr.status)) showError('Войдите заново и повторите загрузку.');
+      else if ([401, 403].includes(xhr.status)) showError('Обновите страницу и повторите загрузку.');
       else if (xhr.status === 413) showError('Файл слишком большой.');
       else showError('Не удалось сохранить файл. Проверьте свободное место на сервере.');
     };
