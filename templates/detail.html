@@ -2,7 +2,7 @@
 {% load l10n %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block head %}
-{% if item.movie %}<script defer src="/static/player.js"></script>{% else %}<script defer src="/static/reader.js"></script>{% endif %}
+{% if item.movie %}<script defer src="/static/player.js"></script>{% else %}<link rel="stylesheet" href="/static/reader.css"><script defer src="/static/pagination.js"></script><script defer src="/static/reader.js"></script>{% endif %}
 {% endblock %}
 {% block content %}
 <main class="wrap detail" data-position="{{ progress.position|default:0|unlocalize }}" data-save="{% url 'progress' item.pk %}">
@@ -27,7 +27,7 @@
  </div>
  </div>
  {% if item.movie %}{% include "player.html" %}{% else %}{% include "reader.html" %}{% endif %}
- <dialog id="remove"><h2>Удалить из коллекции?</h2><p>«{{ item.title }}», файл, обложка и прогресс будут удалены без возможности восстановления.</p>
+ <dialog id="remove"><h2>Удалить из коллекции?</h2><p>«{{ item.title }}», файл, обложка{% if not item.movie %}, закладки{% endif %} и прогресс будут удалены без возможности восстановления.</p>
  <form class="actions" method="post" action="{% url 'delete' item.pk %}">{% csrf_token %}
  <button type="button" class="secondary" data-close>Отмена</button><button class="danger">Удалить</button>
  </form></dialog>

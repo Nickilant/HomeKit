@@ -13,6 +13,7 @@ urlpatterns = [
     path("item/<int:pk>/edit/", views.editor, name="edit"),
     path("item/<int:pk>/delete/", views.delete, name="delete"),
     path("item/<int:pk>/convert/", views.convert, name="convert"),
+    path("item/<int:pk>/bookmarks/", views.bookmarks, name="bookmarks"),
     path("item/<int:pk>/progress/", views.save_progress, name="progress"),
     path("item/<int:pk>/page/<int:number>/", views.page_image, name="pdf"),
     path("item/<int:pk>/file/<str:part>/", views.media, name="media"),

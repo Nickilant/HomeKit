@@ -45,8 +45,22 @@ class Progress(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="progress")
     position = models.FloatField(default=0)
+    text_offset = models.PositiveIntegerField(null=True, blank=True)
     percent = models.PositiveSmallIntegerField(default=0)
     updated = models.DateTimeField(auto_now=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "item"], name="unique_position")]
+
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="bookmarks")
+    # One-based page for PDFs, zero-based UTF-16 offset for reflowable books.
+    anchor = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["anchor"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "item", "anchor"], name="unique_bookmark")
+        ]

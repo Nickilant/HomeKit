@@ -10,11 +10,11 @@ from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .books import pdf_page
 from .forms import ItemForm
-from .models import Genre, Item, Progress
+from .models import Bookmark, Genre, Item, Progress
 
 
 class Login(LoginView):
@@ -131,19 +131,56 @@ def convert(request, pk):
     return redirect(item)
 
 
+def text_offset(item, value):
+    offset = int(value)
+    # The UTF-8 edition, including JSON markup, bounds all UTF-16 offsets.
+    if item.movie or item.pages or not item.edition or not 0 <= offset < item.edition.size:
+        raise ValueError
+    return offset
+
+
+@require_http_methods(["GET", "POST"])
+def bookmarks(request, pk):
+    book = get_object_or_404(Item, pk=pk, kind="books")
+    user = progress_owner(request)
+    saved = Bookmark.objects.filter(item=book, user=user)
+    if request.method == "POST":
+        try:
+            value = request.POST["anchor"]
+            if book.pages:
+                anchor = int(value)
+                if not 1 <= anchor <= book.pages:
+                    raise ValueError
+            else:
+                anchor = text_offset(book, value)
+        except (KeyError, ValueError):
+            return HttpResponse(status=400)
+        action = request.POST.get("action")
+        if action == "add":
+            Bookmark.objects.get_or_create(item=book, user=user, anchor=anchor)
+        elif action == "remove":
+            saved.filter(anchor=anchor).delete()
+        else:
+            return HttpResponse(status=400)
+    return JsonResponse({"anchors": list(saved.values_list("anchor", flat=True))})
+
+
 @require_POST
 def save_progress(request, pk):
     item = get_object_or_404(Item, pk=pk)
     try:
         position = float(request.POST["position"])
         percent = int(request.POST["percent"])
+        offset = text_offset(item, request.POST["offset"]) if "offset" in request.POST else None
         maximum = 10**7 if item.movie else item.pages or 1
         if not (math.isfinite(position) and 0 <= position <= maximum and 0 <= percent <= 100):
             raise ValueError
     except (KeyError, ValueError):
         return HttpResponse(status=400)
-    Progress.objects.update_or_create(user=progress_owner(request), item=item,
-                                      defaults={"position": position, "percent": percent})
+    Progress.objects.update_or_create(
+        user=progress_owner(request), item=item,
+        defaults={"position": position, "percent": percent, "text_offset": offset},
+    )
     return HttpResponse(status=204)
 
 

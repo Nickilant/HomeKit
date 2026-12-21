@@ -39,14 +39,19 @@ if ($('.filters')) {
   };
 }
 
-function saveProgress(position, percent) {
+function saveProgress(position, percent, offset = null) {
   const body = new URLSearchParams({
     position: String(position), percent: String(Math.round(percent)),
     csrfmiddlewaretoken: $('[name=csrfmiddlewaretoken]').value,
   });
+  if (offset !== null) body.set('offset', String(offset));
   fetch($('.detail').dataset.save, {method: 'POST', body, keepalive: true}).then(response => {
     if (!response.ok || response.redirected) throw new Error('session');
   }).catch(() => {
+    if ($('#reader[open]')) {
+      $('#reader').dispatchEvent(new Event('saveerror'));
+      return;
+    }
     if ($('.toast')) return;
     const warning = document.createElement('div');
     warning.className = 'toast';

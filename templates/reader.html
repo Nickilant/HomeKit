@@ -1,30 +1,56 @@
-<dialog id="reader" aria-label="Читалка" data-pages="{{ item.pages }}" data-text="{% url 'media' item.pk 'text' %}" data-pdf="{% url 'pdf' item.pk 1 %}">
+{% load l10n %}
+<dialog id="reader" aria-label="Читалка" data-pages="{{ item.pages|unlocalize }}"
+        data-offset="{{ progress.text_offset|default_if_none:''|unlocalize }}"
+        data-bookmarks="{% url 'bookmarks' item.pk %}" data-text="{% url 'media' item.pk 'text' %}"
+        data-pdf="{% url 'pdf' item.pk 1 %}">
  <header>
- <button class="square" data-close aria-label="Закрыть книгу"><svg><use href="#back"/></svg></button>
- <b>{{ item.title }}</b>
- <button id="toc" class="square" aria-label="Оглавление" hidden><svg><use href="#list"/></svg></button>
- <button id="type" class="square" aria-label="Настройки чтения">Аа</button>
+  <button class="square" data-close aria-label="Закрыть книгу" title="Закрыть книгу"><svg><use href="#back"/></svg></button>
+  <div class="book-title"><b>{{ item.title }}</b><span id="current-chapter"></span></div>
+  <button id="toc" class="square" aria-controls="navigation" aria-expanded="false" aria-label="Главы и закладки" title="Главы и закладки"><svg><use href="#list"/></svg></button>
+  <button id="bookmark" class="square" aria-label="Добавить закладку" aria-pressed="false" title="Добавить закладку" disabled><svg><use href="#ribbon"/></svg></button>
+  <button id="day-night" class="square" aria-label="Ночной режим" title="Ночной режим"><svg><use href="#moon"/></svg></button>
+  <button id="type" class="square" aria-controls="preferences" aria-expanded="false" aria-label="Настройки чтения" title="Настройки чтения">Аа</button>
  </header>
- <aside id="chapters" hidden></aside>
+ <aside id="navigation" hidden>
+  <div class="reader-tabs">
+   <button aria-controls="chapters" id="show-chapters">Главы</button>
+   <button aria-controls="bookmarks" id="show-bookmarks">Закладки <span id="mark-count"></span></button>
+  </div>
+  <div id="chapters"></div>
+  <div id="bookmarks" hidden></div>
+ </aside>
  <aside id="preferences" hidden>
- <strong>Оформление</strong>
- <div class="swatches">
- <button data-theme="paper" aria-label="Светлая">А</button>
- <button data-theme="sand" aria-label="Сепия">А</button>
- <button data-theme="night" aria-label="Тёмная">А</button>
- </div>
- {% if item.pages %}<label>Масштаб<input id="zoom" type="range" min="75" max="250" step="5"></label>
- {% else %}
- <label>Шрифт<select id="font"><option value="serif">С засечками</option><option value="sans-serif">Без засечек</option></select></label>
- <label>Размер текста<input id="size" type="range" min="15" max="36"></label>
- <label>Межстрочный интервал<input id="spacing" type="range" min="1.2" max="2.2" step=".1"></label>
- {% endif %}
+  <strong>Оформление</strong>
+  <div class="swatches">
+   <button data-theme="paper">День</button>
+   <button data-theme="sand">Сепия</button>
+   <button data-theme="night">Ночь</button>
+  </div>
+  {% if item.pages %}<label>Масштаб<input id="zoom" type="range" min="75" max="250" step="5"></label>
+  {% else %}
+  <label>Шрифт<select id="font"><option value="serif">С засечками</option><option value="sans-serif">Без засечек</option></select></label>
+  <label>Размер текста<input id="size" type="range" min="15" max="36"></label>
+  <label>Межстрочный интервал<input id="spacing" type="range" min="1.2" max="2.2" step=".1"></label>
+  {% endif %}
  </aside>
  <div class="viewport" tabindex="0"><article></article></div>
+ <div id="reader-message" role="status" hidden></div>
+ <aside id="jump" hidden>
+  <form>
+   <label for="page-number">Перейти на страницу</label>
+   <div class="actions">
+    <input id="page-number" type="number" min="1" inputmode="numeric" required>
+    <button class="primary">Перейти</button>
+   </div>
+  </form>
+ </aside>
  <footer>
- <button id="prev" aria-label="Предыдущая страница"><svg class="flip"><use href="#next"/></svg></button>
- <input aria-label="Прогресс чтения" type="range" id="position" min="0" max="100" step="0.1" value="0">
- <output></output>
- <button id="next-page" aria-label="Следующая страница"><svg><use href="#next"/></svg></button>
+  <button id="prev" aria-label="Предыдущая страница"><svg class="flip"><use href="#next"/></svg></button>
+  <input aria-label="Прогресс чтения" type="range" id="position" min="1" max="1" step="1" value="1" disabled>
+  <button id="page-count" aria-controls="jump" aria-expanded="false" title="Перейти на страницу" disabled>
+   <output aria-live="polite">Загрузка…</output><svg><use href="#down"/></svg>
+  </button>
+  <span id="read-percent"></span>
+  <button id="next-page" aria-label="Следующая страница"><svg><use href="#next"/></svg></button>
  </footer>
 </dialog>

@@ -11,7 +11,7 @@ from django.test import Client, TestCase, override_settings
 from PIL import Image
 
 from .books import read_book
-from .models import Genre, Item, Progress
+from .models import Bookmark, Genre, Item, Progress
 
 
 @override_settings(REQUIRE_LOGIN=False, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
@@ -117,6 +117,55 @@ class LibraryTests(TestCase):
         self.assertEqual(self.client.post(url, {"position": 0.42, "percent": 42}).status_code, 204)
         self.assertContains(Client().get(book.get_absolute_url()), 'data-position="0.42"')
         self.assertEqual(Progress.objects.get().user, self.user)
+
+    def test_text_bookmarks_and_reading_offset(self):
+        book = self.add_book()
+        url = book.get_absolute_url()
+        marks = url + "bookmarks/"
+        for value in (5, 0, 5):
+            response = self.client.post(marks, {"action": "add", "anchor": value})
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(Client().get(marks).json(), {"anchors": [0, 5]})
+        self.client.post(marks, {"action": "remove", "anchor": 0})
+        self.assertEqual(Client().get(marks).json(), {"anchors": [5]})
+        self.assertEqual(self.client.post(url + "progress/", {
+            "position": 0.4, "percent": 40, "offset": 5,
+        }).status_code, 204)
+        self.assertContains(Client().get(url), 'data-offset="5"')
+        self.assertEqual(self.client.post(url + "progress/", {
+            "position": 0.4, "percent": 40, "offset": -1,
+        }).status_code, 400)
+        self.assertEqual(Progress.objects.get().text_offset, 5)
+        for value in ("", "abc", "-1", "3.5", "999999999"):
+            self.assertEqual(self.client.post(marks, {"action": "add", "anchor": value}).status_code, 400)
+        self.assertEqual(self.client.post(marks, {"action": "other", "anchor": 0}).status_code, 400)
+        self.assertEqual(Client(enforce_csrf_checks=True).post(
+            marks, {"action": "remove", "anchor": 5},
+        ).status_code, 403)
+        self.assertEqual(self.client.get(marks).json(), {"anchors": [5]})
+        self.client.post(url + "delete/")
+        self.assertFalse(Bookmark.objects.exists())
+
+    def test_bookmark_scope_and_pdf_bounds(self):
+        book = Item.objects.create(title="PDF", kind="books", pages=3, source="book.pdf")
+        url = book.get_absolute_url() + "bookmarks/"
+        for value in (0, -1, 4, "1.5"):
+            self.assertEqual(self.client.post(url, {"action": "add", "anchor": value}).status_code, 400)
+        for value in (3, 1):
+            self.client.post(url, {"action": "add", "anchor": value})
+        self.assertEqual(self.client.get(url).json(), {"anchors": [1, 3]})
+        other = Item.objects.create(title="PDF 2", kind="books", pages=3, source="two.pdf")
+        self.assertEqual(self.client.get(other.get_absolute_url() + "bookmarks/").json(), {"anchors": []})
+        movie = Item.objects.create(title="Видео", kind="movies", source="movie.mp4")
+        self.assertEqual(self.client.get(movie.get_absolute_url() + "bookmarks/").status_code, 404)
+        with self.settings(REQUIRE_LOGIN=True):
+            self.assertEqual(Client().get(url).status_code, 302)
+            self.assertEqual(Client().post(url, {"action": "remove", "anchor": 1}).status_code, 401)
+            other_user = get_user_model().objects.create_user("guest")
+            self.client.force_login(other_user)
+            self.assertEqual(self.client.get(url).json(), {"anchors": []})
+            self.client.force_login(self.user)
+            self.assertEqual(self.client.get(url).json(), {"anchors": [1, 3]})
 
     def test_fb2_text_only(self):
         source = io.BytesIO(b'<FictionBook><body><section><title><p>Part I</p></title>'

@@ -1,0 +1,106 @@
+#reader {
+  margin:0; padding:0; border:0; border-radius:0;
+  width:100%; height:100dvh; max-height:none; max-width:none;
+  background:var(--paper); color:var(--text); overflow:hidden;
+  --border:#80808740;
+  --hover:#8080871b;
+}
+#reader[open] {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+[data-theme=paper] {--paper:#faf9f6; --text:#222328; --highlight:#ac4617; color-scheme:light}
+[data-theme=sand] {--paper:#f3e8d3; --text:#3d3024; --highlight:#9c4019; color-scheme:light}
+[data-theme=night] {--paper:#191b23; --text:#dfdfeb; --highlight:#ffac81; color-scheme:dark}
+#reader header,#reader footer {
+  display:flex; align-items:center; gap:10px; min-width:0;
+  padding:10px max(3vw,16px); background:var(--paper);
+}
+#reader header {border-bottom:1px solid var(--border); padding-top:max(10px,env(safe-area-inset-top))}
+.book-title {margin-right:auto; min-width:0}
+.book-title>* {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#reader header b {color:inherit; font-weight:600}
+#current-chapter {font-size:13px; opacity:.72}
+#reader .square {background:transparent; border:none; color:inherit; font-size:19px}
+#reader button:hover,#reader button[aria-expanded=true] {background:var(--hover); border-radius:10px}
+#reader #bookmark[aria-pressed=true] {color:var(--highlight)}
+#bookmark[aria-pressed=true] svg {fill:currentColor}
+#reader aside {
+  position:absolute; z-index:2; right:3%; top:calc(max(10px,env(safe-area-inset-top)) + 50px);
+  width:min(360px,94%); max-height:calc(100% - 90px); overflow:auto; overscroll-behavior:contain;
+  padding:20px; border-radius:16px; border:1px solid var(--border);
+  box-shadow:0 12px 40px #14131d2b; background:var(--paper);
+}
+#reader #navigation {padding:10px; display:flex; flex-direction:column; gap:8px}
+.reader-tabs {display:flex; background:var(--hover); padding:4px; border-radius:12px}
+.reader-tabs button {flex:1; font-size:15px; font-weight:600; min-height:38px; border-radius:9px}
+#reader .reader-tabs [aria-pressed=true] {color:var(--highlight); background:var(--paper); box-shadow:0 1px 4px #1112}
+#chapters,#bookmarks {overflow:auto; overscroll-behavior:contain}
+#bookmarks>div {display:flex; align-items:center; border-bottom:1px solid var(--border)}
+#bookmarks>div:last-child {border-bottom:0}
+#bookmarks p {font-size:15px; color:inherit; opacity:.8; margin:16px 12px}
+#reader .jump-link {
+  flex:1; width:100%; min-height:46px; padding:11px 10px; justify-content:space-between;
+  text-align:left; font-size:15px; line-height:1.45; gap:12px;
+}
+.jump-link span {overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden}
+.jump-link small {flex:none; color:inherit; opacity:.78; margin:0; font-variant-numeric:tabular-nums}
+.jump-link[aria-current] {color:var(--highlight); font-weight:600}
+#bookmarks .square svg {width:18px}
+#reader #bookmarks .square:hover {color:#d44f4f}
+#reader-message {
+  position:absolute; z-index:3; bottom:calc(80px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+  color:var(--paper); background:var(--text); padding:9px 17px; border-radius:12px; font-size:14px;
+  width:max-content; max-width:90%; pointer-events:none;
+}
+.swatches,#preferences label {margin-top:16px}
+.swatches button {flex:1; height:46px; color:var(--text); background:var(--paper); font-size:15px; border:1px solid var(--border); border-radius:10px}
+#reader .swatches button:hover {background:var(--paper)}
+.swatches [aria-pressed=true] {outline:2px solid var(--accent)}
+#preferences input {width:100%; margin-top:12px}
+#preferences select,#jump input {color:inherit; background:transparent; border-color:#8888}
+#preferences option {color:var(--text); background:var(--paper)}
+#reader #jump {top:auto; bottom:calc(60px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); right:auto; width:min(320px,94%)}
+#jump .actions {margin-top:12px}
+#jump input {margin:0; min-width:0}
+#reader #jump button:hover {background:var(--soft)}
+#reader .viewport {
+  width:min(760px,calc(100% - 48px)); min-height:0; margin:clamp(16px,3.6vh,42px) auto;
+  overflow:hidden; overscroll-behavior:contain; position:relative; outline:none; touch-action:pan-y pinch-zoom;
+}
+#reader article {height:100%; overflow-wrap:anywhere}
+#reader:not(.pdf) article {
+  column-count:1; column-fill:auto; column-gap:40px; orphans:2; widows:2;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+#reader article h2 {font-size:1.38em; margin:0 0 .75em; line-height:1.2; break-after:avoid}
+#reader article p+h2 {break-before:column}
+#reader article p {color:inherit; margin:0 0 .75em; line-height:inherit}
+#reader.pdf .viewport {width:100%; margin:0; overflow:auto; touch-action:auto}
+#reader.pdf article {margin:auto}
+#reader.pdf img {display:block; margin:auto; width:100%; height:100%; object-fit:contain}
+#reader.pdf[data-theme=night] img {filter:invert(.91) hue-rotate(180deg)}
+#reader footer {
+  justify-content:center; border-top:1px solid var(--border); font-variant-numeric:tabular-nums;
+  padding-bottom:max(10px,env(safe-area-inset-bottom));
+}
+#reader footer input {flex:1; min-width:36px; max-width:560px; accent-color:var(--highlight)}
+#reader footer button {width:42px; height:44px; flex:none}
+#reader #page-count {width:auto; padding:0 10px; gap:4px; border-radius:10px; font-size:15px; font-weight:550; white-space:nowrap}
+#page-count svg {width:15px; height:15px; opacity:.75}
+#read-percent {font-size:14px; opacity:.7; min-width:40px; text-align:center}
+.flip {transform:scaleX(-1)}
+@media(max-width:760px) {
+  #reader header,#reader footer {gap:4px; padding-left:8px; padding-right:8px}
+  #reader .viewport {width:calc(100% - 36px); margin:16px auto}
+  #reader .book-title {font-size:14px; margin-left:3px}
+  #current-chapter {font-size:12px}
+  #reader #page-count {font-size:14px; padding:0 6px}
+  #read-percent {display:none}
+}
+@media(max-height:480px) {
+  #reader header,#reader footer {padding-block:2px}
+  #reader .viewport {margin-block:8px}
+  #reader aside {top:46px; max-height:calc(100% - 54px)}
+  #reader #jump {top:auto; bottom:46px}
+}
