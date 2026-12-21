@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block head %}
+{% if item.movie %}<script defer src="/static/player.js"></script>{% else %}<script defer src="/static/reader.js"></script>{% endif %}
+{% endblock %}
+{% block content %}
+<main class="wrap detail" data-position="{{ progress.position|default:0|unlocalize }}" data-save="{% url 'progress' item.pk %}">
+ <div class="row">
+ <a class="back" href="{% url 'catalog' kind %}"><svg><use href="#back"/></svg>{{ item.get_kind_display }}</a>
+ <div class="tools">
+ <a class="square" href="{% url 'media' item.pk 'download' %}" download aria-label="Скачать оригинал" title="Скачать оригинал"><svg><use href="#install"/></svg></a>
+ <a class="square" href="{% url 'edit' item.pk %}" aria-label="Редактировать" title="Редактировать"><svg><use href="#edit"/></svg></a>
+ <button class="square" data-open="remove" aria-label="Удалить" title="Удалить"><svg><use href="#trash"/></svg></button>
+ </div></div>
+ <div class="info">
+ {% include "cover.html" %}
+ <div class="description">
+ <h1>{{ item.title }}</h1>
+ <div class="credits">{% if item.creator %}{{ item.creator }} · {% endif %}{% if item.year %}{{ item.year }} · {% endif %}{{ item.extension|upper }}{% if item.pages %} · {{ item.pages }} стр.{% endif %}</div>
+ <div class="chips">{% for g in item.genres.all %}<a href="{% url 'catalog' kind %}?genre={{ g.pk }}">{{ g.name }}</a>{% endfor %}</div>
+ {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+ {% if not item.movie %}
+ <button class="primary" id="read"><svg><use href="#book"/></svg>{% if progress.percent %}Продолжить · {{ progress.percent }}%{% else %}Читать{% endif %}</button>
+ {% elif item.state == 'ready' %}<button class="primary" id="watch"><svg><use href="#play"/></svg>{% if progress.percent and progress.percent < 100 %}Продолжить · {{ progress.percent }}%{% else %}Смотреть{% endif %}</button>
+ {% endif %}
+ </div>
+ </div>
+ {% if item.movie %}{% include "player.html" %}{% else %}{% include "reader.html" %}{% endif %}
+ <dialog id="remove"><h2>Удалить из коллекции?</h2><p>«{{ item.title }}», файл, обложка и прогресс будут удалены без возможности восстановления.</p>
+ <form class="actions" method="post" action="{% url 'delete' item.pk %}">{% csrf_token %}
+ <button type="button" class="secondary" data-close>Отмена</button><button class="danger">Удалить</button>
+ </form></dialog>
+</main>
+{% endblock %}

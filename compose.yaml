@@ -1,0 +1,49 @@
+name: homekit
+x-runtime: &runtime
+  image: homekit-local:${HOMEKIT_TAG:-latest}
+  restart: unless-stopped
+  environment:
+    SITE_DOMAIN: ${SITE_DOMAIN:-}
+    LAN_HOST: ${LAN_HOST:-}
+  volumes:
+    - state:/storage/state
+    - media:/storage/media
+services:
+  app:
+    <<: *runtime
+    build: .
+    pull_policy: build
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+      start_interval: 2s
+  convert:
+    <<: *runtime
+    pull_policy: never
+    depends_on:
+      app:
+        condition: service_healthy
+    command: python manage.py convert
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_DOMAIN:-:80}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+      - "${BIND_IP:-127.0.0.1}:${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./static:/srv/static:ro
+      - media:/library:ro
+      - certificates:/data
+volumes:
+  state:
+  media:
+  certificates:

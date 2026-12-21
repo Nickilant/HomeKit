@@ -1,0 +1,25 @@
+{% if item.state == "queued" or item.state == "working" %}
+<section class="panel processing" data-processing><h2>Готовим MP4 для браузера</h2>
+<p>Можно закрыть страницу и вернуться позже. Оригинал уже доступен для скачивания.</p><progress></progress></section>
+{% else %}
+<section id="player" tabindex="0" aria-label="Видеоплеер">
+ <video playsinline preload="metadata" src="{% url 'media' item.pk 'video' %}" {% if item.cover %}poster="{% url 'media' item.pk 'cover' %}"{% endif %}></video>
+ <button class="bigplay" aria-label="Начать просмотр"><svg><use href="#play"/></svg></button>
+ <div class="controls">
+ <input class="seek" aria-label="Позиция" type="range" min="0" max="100" step="0.1" value="0">
+ <div class="controlrow">
+ <button data-act="play" aria-label="Воспроизведение или пауза"><svg><use href="#play"/></svg></button>
+ <button data-act="back" aria-label="Назад 10 секунд"><svg><use href="#skip"/></svg></button>
+ <button data-act="forward" aria-label="Вперёд 10 секунд"><svg><use href="#forward"/></svg></button>
+ <output>0:00 / 0:00</output>
+ <button data-act="sound" aria-label="Звук"><svg><use href="#sound"/></svg></button>
+ <input aria-label="Громкость" class="volume" type="range" min="0" max="1" step=".01" value="1">
+ <select class="rate" aria-label="Скорость"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+ <button data-act="full" aria-label="Полный экран"><svg><use href="#expand"/></svg></button>
+ </div></div>
+</section>
+<form id="playerror" class="panel" method="post" action="{% url 'convert' item.pk %}" {% if item.state != 'error' %}hidden{% endif %}>{% csrf_token %}
+{% if item.state == 'error' %}<p>Не удалось подготовить видео. Проверьте исходный файл и свободное место на сервере.</p>{% else %}<p>Браузер не смог воспроизвести видео. Проверьте подключение и формат.</p>{% endif %}
+{% if not item.edition %}<button class="secondary">Подготовить MP4</button>{% endif %}
+</form>
+{% endif %}

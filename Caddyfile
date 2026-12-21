@@ -1,0 +1,32 @@
+{$SITE_ADDRESS} {
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        X-Frame-Options DENY
+        Content-Security-Policy "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; form-action 'self'"
+    }
+
+    handle /static/* {
+        root * /srv
+        file_server
+    }
+    handle /sw.js {
+        root * /srv/static
+        header Cache-Control "no-cache"
+        file_server
+    }
+    handle {
+        request_body {
+            max_size 110GB
+        }
+        reverse_proxy app:8000 {
+            @media header X-Media *
+            handle_response @media {
+                root * /library
+                rewrite * /{rp.header.X-Media}
+                header Cache-Control "private, no-store"
+                file_server
+            }
+        }
+    }
+}

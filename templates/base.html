@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101119">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>{% block title %}Медиатека{% endblock %} · HomeKit</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+{% include "icons.html" %}
+{% if user.is_authenticated %}
+<header class="top"><div class="wrap bar">
+<a class="brand" href="/"><img src="/static/logo.svg" alt="">HomeKit</a>
+<nav>
+ <a href="/movies/" {% if kind == "movies" %}aria-current="page"{% endif %}><svg><use href="#film"/></svg>Фильмы</a>
+ <a href="/books/" {% if kind == "books" %}aria-current="page"{% endif %}><svg><use href="#book"/></svg>Книги</a>
+</nav>
+<div class="account">
+ <button class="install quiet" data-install><svg><use href="#install"/></svg>Установить</button>
+ <details class="dropdown"><summary aria-label="Меню пользователя"><svg><use href="#user"/></svg></summary>
+ <div class="menu">
+ <button data-install><svg><use href="#install"/></svg>Установить</button>
+ <a href="/password/"><svg><use href="#lock"/></svg>Сменить пароль</a>
+ <form method="post" action="/logout/">{% csrf_token %}<button><svg><use href="#exit"/></svg>Выйти</button></form>
+ </div></details>
+</div>
+</div></header>
+{% endif %}
+{% for message in messages %}<div class="toast" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+<dialog id="install-help">
+ <button class="square right" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+ <h2>Установить HomeKit</h2>
+ <p id="insecure" hidden>Откройте сервер через HTTPS. Установка через обычный HTTP доступна только на самом сервере по адресу localhost.</p>
+ <p><b>iPhone и iPad</b><br>В Safari откройте «Поделиться» → «На экран Домой».</p>
+ <p><b>Android и компьютер</b><br>В меню Chrome или Edge выберите «Установить приложение» или «Добавить на главный экран».</p>
+</dialog>
+</body>
+</html>

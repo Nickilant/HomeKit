@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if item.pk %}Редактирование{% elif item.movie %}Новый фильм{% else %}Новая книга{% endif %}{% endblock %}
+{% block content %}
+<main class="wrap editor">
+ <a class="back" href="{% if item.pk %}{{ item.get_absolute_url }}{% else %}{% url 'catalog' kind %}{% endif %}"><svg><use href="#back"/></svg>Назад</a>
+ <h1>{% if item.pk %}Редактирование{% elif item.movie %}Новый фильм{% else %}Новая книга{% endif %}</h1>
+ <form id="upload" class="panel fields" method="post" enctype="multipart/form-data">{% csrf_token %}
+ <div>
+ <label class="pick coverpick">
+ <input type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+ <img id="preview" {% if item.cover %}src="{% url 'media' item.pk 'cover' %}"{% else %}hidden{% endif %} alt="">
+ <span><svg><use href="#plus"/></svg>{% if item.cover %}Заменить{% else %}Добавить{% endif %} обложку</span>
+ </label>
+ <small>JPG, PNG или WebP до 12 МБ<br>Рекомендуем пропорции 2 × 3</small>
+ </div>
+ <div class="inputs">
+ {% if not item.pk %}
+ <label class="pick filepick">
+ <input type="file" name="source" accept="{{ accept }}" required>
+ <svg><use href="{% if item.movie %}#film{% else %}#book{% endif %}"/></svg>
+ <span><b id="filename">Выбрать {% if item.movie %}видео{% else %}книгу{% endif %}</b><small>{% for ext in form.extensions %}{{ ext|upper }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span>
+ </label>
+ {% endif %}
+ <label>Название *<input name="title" value="{{ form.title.value|default_if_none:'' }}" maxlength="180" placeholder="{% if item.movie %}Название фильма{% else %}Название книги{% endif %}" required></label>
+ <div class="pair">
+ <label>{% if item.movie %}Режиссёр{% else %}Автор{% endif %}<input name="creator" maxlength="180" value="{{ form.creator.value|default_if_none:'' }}" placeholder="Имя и фамилия"></label>
+ <label>Год<input name="year" type="number" value="{{ form.year.value|default_if_none:'' }}" min="1" max="9999" placeholder="2025"></label>
+ </div>
+ <label>Жанры<input name="tags" value="{{ form.tags.value|default_if_none:'' }}" maxlength="600" placeholder="Через запятую, например драма, фантастика"></label>
+ {% if genres %}<div class="chips suggestions">{% for genre in genres|slice:":12" %}<button type="button">{{ genre.name }}</button>{% endfor %}</div>{% endif %}
+ <label>Описание<textarea name="description" rows="4" maxlength="10000" placeholder="Кратко о сюжете">{{ form.description.value|default_if_none:'' }}</textarea></label>
+ <div id="errors" role="alert" class="error">{{ form.errors }}</div>
+ <div id="uploading" hidden><progress max="100" value="0"></progress><p role="status"></p></div>
+ <div class="actions">
+ <button class="primary" type="submit">{% if item.pk %}Сохранить{% else %}Добавить в коллекцию{% endif %}</button>
+ <button class="secondary" type="button" id="cancel" hidden>Отменить</button>
+ </div>
+ </div>
+ </form>
+</main>
+{% endblock %}

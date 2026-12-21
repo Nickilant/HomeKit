@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<main class="login">
+ <section class="landscape"><div class="brand"><img src="/static/logo.svg" alt="">HomeKit</div></section>
+ <section class="signin">
+ <form method="post">{% csrf_token %}
+ <input type="hidden" name="username" value="owner">
+ <input type="hidden" name="next" value="{{ next }}">
+ <div class="smallmark"><svg><use href="#lock"/></svg></div>
+ <h1>Домашняя<br>медиатека</h1>
+ <p>Войдите, чтобы смотреть фильмы и читать книги.</p>
+ <label>Пароль<input type="password" name="password" placeholder="Введите пароль" autocomplete="current-password" required></label>
+ {% if locked %}<p class="error">Слишком много попыток. Повторите через 5 минут.</p>{% elif form.errors %}<p class="error">Неверный пароль. Попробуйте ещё раз.</p>{% endif %}
+ <button class="primary">Войти <svg><use href="#next"/></svg></button>
+ <details><summary>Где взять первый пароль?</summary><p>В папке проекта на сервере выполните команду</p><code>docker compose exec app cat /storage/state/initial-password</code></details>
+ </form>
+ </section>
+</main>
+{% endblock %}
