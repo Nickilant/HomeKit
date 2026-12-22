@@ -1,9 +1,11 @@
+import hashlib
 import io
 import json
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
@@ -32,6 +34,17 @@ class LibraryTests(TestCase):
         })
         self.assertEqual(response.status_code, 302)
         return Item.objects.get()
+
+    def test_empty_catalog_and_asset_versions(self):
+        for kind in ("movies", "books"):
+            response = self.client.get(f"/{kind}/")
+            self.assertContains(response, 'class="catalog-empty"', count=1)
+            self.assertNotContains(response, 'class="empty"')
+            self.assertContains(response, f'href="/{kind}/add/"', count=1)
+            for name in ("style.css", "catalog.css", "app.js"):
+                data = (settings.BASE_DIR / "static" / name).read_bytes()
+                version = hashlib.sha256(data).hexdigest()[:16]
+                self.assertContains(response, f'/static/{name}?v={version}', count=1)
 
     def test_open_library_and_old_login_links(self):
         book = self.add_book()

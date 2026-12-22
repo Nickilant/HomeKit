@@ -121,11 +121,11 @@
   .card:hover .open-card {opacity:1; transform:none}
   .card:hover .art::after {box-shadow:inset 0 0 0 1px #ffdac485}
 }
-.empty,.no-results {padding:clamp(44px,8vh,88px) 16px; display:grid; justify-items:center; text-align:center}
-.empty h2,.no-results h2 {font-size:clamp(25px,2.1vw,34px)}
-.empty .smallmark {margin-bottom:20px}
+.catalog-empty,.no-results {padding:clamp(44px,8vh,88px) 16px; display:grid; justify-items:center; text-align:center}
+.catalog-empty h2,.no-results h2 {font-size:clamp(25px,2.1vw,34px)}
+.catalog-empty .smallmark {margin-bottom:20px}
 .no-results>svg {width:36px; height:36px; color:var(--accent); margin-bottom:20px}
-.empty p,.no-results p {max-width:430px; margin:12px auto 26px}
+.catalog-empty p,.no-results p {max-width:430px; margin:12px auto 26px}
 .pager {justify-content:center; margin-top:36px; gap:24px}
 .pager a {color:var(--soft)}
 @media(min-width:1900px) {

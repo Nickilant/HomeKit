@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load assets %}
 {% block title %}{{ heading }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/catalog.css">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% asset 'catalog.css' %}">{% endblock %}
 {% block content %}
 <main class="catalog {{ kind }}">
  <div class="horizon">
@@ -69,7 +70,7 @@
  {% elif q or selected %}
  <div class="no-results"><svg><use href="#search"/></svg><h2>Ничего не найдено</h2><p>Попробуйте другое название или выберите другой жанр.</p><a class="secondary" href="{% url 'catalog' kind %}">Сбросить фильтры</a></div>
  {% else %}
- <section class="empty">
+ <section class="catalog-empty">
   <div class="smallmark"><svg><use href="{% if movie %}#film{% else %}#book{% endif %}"/></svg></div>
   <h2>{% if movie %}Добавьте первый фильм{% else %}Добавьте первую книгу{% endif %}</h2>
   <p>{% if movie %}Загрузите видео, выберите обложку и добавьте жанры.{% else %}Выберите файл в формате EPUB, FB2, TXT или PDF.{% endif %}</p>

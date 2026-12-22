@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load l10n %}
+{% load l10n assets %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block head %}
-{% if item.movie %}<script defer src="/static/player.js"></script>{% else %}<link rel="stylesheet" href="/static/reader.css"><script defer src="/static/pagination.js"></script><script defer src="/static/reader.js"></script>{% endif %}
+{% if item.movie %}<script defer src="{% asset 'player.js' %}"></script>{% else %}<link rel="stylesheet" href="{% asset 'reader.css' %}"><script defer src="{% asset 'pagination.js' %}"></script><script defer src="{% asset 'reader.js' %}"></script>{% endif %}
 {% endblock %}
 {% block content %}
 <main class="wrap detail" data-position="{{ progress.position|default:0|unlocalize }}" data-save="{% url 'progress' item.pk %}">
