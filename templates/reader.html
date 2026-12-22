@@ -45,12 +45,12 @@
   </form>
  </aside>
  <footer>
-  <button id="prev" aria-label="Предыдущая страница"><svg class="flip"><use href="#next"/></svg></button>
+  <button id="prev" disabled aria-label="Предыдущая страница"><svg class="flip"><use href="#next"/></svg></button>
   <input aria-label="Прогресс чтения" type="range" id="position" min="1" max="1" step="1" value="1" disabled>
   <button id="page-count" aria-controls="jump" aria-expanded="false" title="Перейти на страницу" disabled>
    <output aria-live="polite">Загрузка…</output><svg><use href="#down"/></svg>
   </button>
   <span id="read-percent"></span>
-  <button id="next-page" aria-label="Следующая страница"><svg><use href="#next"/></svg></button>
+  <button id="next-page" disabled aria-label="Следующая страница"><svg><use href="#next"/></svg></button>
  </footer>
 </dialog>

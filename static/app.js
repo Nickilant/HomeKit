@@ -33,6 +33,14 @@ document.addEventListener('keydown', event => {
 });
 setTimeout(() => $$('.toast').forEach(el => el.remove()), 3500);
 if ($('.filters')) {
+  const search = $('.search input');
+  document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.matches('input,select,textarea,[contenteditable]') || $('dialog[open]')) return;
+    event.preventDefault();
+    search.focus();
+    search.select();
+  });
   $('.genres select').onchange = () => $('.filters').requestSubmit();
   $('.search input').onsearch = event => {
     if (!event.target.value) $('.filters').requestSubmit();

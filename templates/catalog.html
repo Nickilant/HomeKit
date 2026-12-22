@@ -1,31 +1,64 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/catalog.css">{% endblock %}
 {% block content %}
-<main class="wrap catalog">
- <div class="row heading"><h1>{{ heading }} <span class="count">{{ page.paginator.count }}</span></h1>
- {% if page or q or selected %}<a class="primary" href="{% url 'add' kind %}"><svg><use href="#plus"/></svg>Добавить<span class="wide">{% if movie %} фильм{% else %} книгу{% endif %}</span></a>{% endif %}
+<main class="catalog {{ kind }}">
+ <div class="horizon">
+  <div class="wrap heading">
+   <h1>{{ heading }} <span class="count">{{ page.paginator.count }}</span></h1>
+  </div>
  </div>
+ <div class="wrap collection">
  {% if page or q or selected %}
- <form class="filters" role="search">
- <label class="search"><svg><use href="#search"/></svg><input type="search" name="q" aria-label="Поиск по названию" placeholder="Поиск по названию" value="{{ q }}" maxlength="180" autocomplete="off"></label>
- <label class="genres"><svg><use href="#filter"/></svg><select name="genre" aria-label="Жанр"><option value="">Все жанры</option>
- {% for genre in genres %}<option value="{{ genre.pk }}" {% if selected == genre %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}</select><svg><use href="#down"/></svg></label>
- <button class="secondary" type="submit">Найти</button>
- {% if q or selected %}<a class="reset" href="{% url 'catalog' kind %}">Сбросить</a>{% endif %}
- </form>
+ <div class="toolbar">
+  <form class="filters" role="search">
+   <div class="search">
+    <button type="submit" aria-label="Найти" title="Найти"><svg><use href="#search"/></svg></button>
+    <input type="search" name="q" aria-label="Поиск по названию" placeholder="Поиск по названию" value="{{ q }}" maxlength="180" autocomplete="off" enterkeyhint="search">
+    <kbd aria-hidden="true">/</kbd>
+   </div>
+   <label class="genres">
+    <svg><use href="#filter"/></svg>
+    <select name="genre" aria-label="Жанр">
+     <option value="">Все жанры</option>
+     {% for genre in genres %}<option value="{{ genre.pk }}" {% if selected == genre %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}
+    </select>
+    <svg><use href="#down"/></svg>
+   </label>
+   {% if q or selected %}<a class="reset" href="{% url 'catalog' kind %}" aria-label="Сбросить фильтры" title="Сбросить фильтры"><svg><use href="#close"/></svg>Сбросить</a>{% endif %}
+  </form>
+  <a class="primary add" href="{% url 'add' kind %}"><svg><use href="#plus"/></svg>Добавить {% if movie %}фильм{% else %}книгу{% endif %}</a>
+ </div>
  {% endif %}
+
  {% if page %}
  <div class="grid">
  {% for item in page %}
- <a class="card" href="{{ item.get_absolute_url }}">
- <div class="art">{% include "cover.html" %}
- <span class="hover"><svg><use href="{% if movie %}#play{% else %}#book{% endif %}"/></svg></span>
- {% if item.state != 'ready' %}<span class="badge">{% if item.state == 'error' %}Ошибка{% else %}Подготовка{% endif %}</span>{% endif %}
- {% if item.percent %}<progress max="100" value="{{ item.percent }}" aria-label="Прогресс"></progress>{% endif %}
- </div>
- <h3>{{ item.title }}</h3>
- <div class="meta">{% if item.year %}{{ item.year }}{% if item.genres.all or item.creator %} · {% endif %}{% endif %}{% if not movie and item.creator %}{{ item.creator }}{% else %}{% for g in item.genres.all|slice:":2" %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
- </a>
+  <a class="card" href="{{ item.get_absolute_url }}" title="{{ item.title }}">
+   <div class="art">
+    {% include "cover.html" %}
+    <div class="card-top">
+     <span class="format"><svg><use href="{% if movie %}#film{% else %}#book{% endif %}"/></svg>{{ item.extension|upper }}</span>
+     {% if item.state != 'ready' %}
+      <span class="badge">{% if item.state == 'error' %}Ошибка{% else %}Подготовка{% endif %}</span>
+     {% else %}
+      <span class="open-card"><svg><use href="{% if movie %}#play{% else %}#open-card{% endif %}"/></svg></span>
+     {% endif %}
+    </div>
+    <div class="caption">
+     <h2{% if item.title|length > 45 %} class="long-title"{% endif %}>{{ item.title }}</h2>
+     {% if item.year or item.genres.all or not movie and item.creator %}
+     <div class="meta">{% if item.year %}{{ item.year }}{% if item.genres.all or not movie and item.creator %} · {% endif %}{% endif %}{% if not movie and item.creator %}{{ item.creator }}{% else %}{% for g in item.genres.all|slice:":2" %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+     {% endif %}
+     {% if item.percent %}
+     <div class="completion">
+      <progress max="100" value="{{ item.percent }}" aria-label="Прогресс"></progress>
+      <span>{{ item.percent }}%</span>
+     </div>
+     {% endif %}
+    </div>
+   </div>
+  </a>
  {% endfor %}
  </div>
  {% if page.has_other_pages %}<div class="pager">
@@ -37,12 +70,12 @@
  <div class="no-results"><svg><use href="#search"/></svg><h2>Ничего не найдено</h2><p>Попробуйте другое название или выберите другой жанр.</p><a class="secondary" href="{% url 'catalog' kind %}">Сбросить фильтры</a></div>
  {% else %}
  <section class="empty">
- <div><div class="smallmark"><svg><use href="{% if movie %}#film{% else %}#book{% endif %}"/></svg></div>
- <h2>{% if movie %}Первый фильм{% else %}Первая книга{% endif %}<br>в вашей коллекции</h2>
- <p>{% if movie %}Загрузите видео, выберите обложку и добавьте жанры. Здесь появится афиша фильма.{% else %}Загрузите книгу в формате EPUB, FB2, TXT или PDF. Мы запомним место, где вы остановились.{% endif %}</p>
- <a class="primary" href="{% url 'add' kind %}"><svg><use href="#plus"/></svg>Добавить {% if movie %}фильм{% else %}книгу{% endif %}</a>
- </div>
+  <div class="smallmark"><svg><use href="{% if movie %}#film{% else %}#book{% endif %}"/></svg></div>
+  <h2>{% if movie %}Добавьте первый фильм{% else %}Добавьте первую книгу{% endif %}</h2>
+  <p>{% if movie %}Загрузите видео, выберите обложку и добавьте жанры.{% else %}Выберите файл в формате EPUB, FB2, TXT или PDF.{% endif %}</p>
+  <a class="primary" href="{% url 'add' kind %}"><svg><use href="#plus"/></svg>Добавить {% if movie %}фильм{% else %}книгу{% endif %}</a>
  </section>
  {% endif %}
+ </div>
 </main>
 {% endblock %}

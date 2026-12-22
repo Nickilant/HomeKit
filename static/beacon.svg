@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+ <defs>
+  <linearGradient id="sky" x2=".18" y2=".92">
+   <stop stop-color="#0b1629"/><stop offset=".23" stop-color="#1a415a"/>
+   <stop offset=".45" stop-color="#477c86"/><stop offset=".61" stop-color="#f2ac78"/><stop offset=".85" stop-color="#203540"/><stop offset="1" stop-color="#0f1b2a"/>
+  </linearGradient>
+  <radialGradient id="moon"><stop stop-color="#ffdd9d" stop-opacity=".9"/><stop offset="1" stop-color="#ffd897" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff5cb"/><stop offset="1" stop-color="#ffca8b"/></linearGradient>
+  <linearGradient id="cliff" x2="0" y2="1"><stop stop-color="#163045"/><stop offset="1" stop-color="#091527"/></linearGradient>
+  <pattern id="dust" width="162" height="133" patternUnits="userSpaceOnUse">
+   <path d="M5 67h1m13-32h1m12 61h1m26-71h1m-14 43h1m49 43h1m12-71h1m12 41h1m13-28h1m12 70h1M90 69h1M150 13h1" stroke="#ffefbf" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+   <path d="M10 13h1m7 104h1m33-5h1m22-76h1m-6 42h1m16-68h1m54 90h1m-36-12h1M128 7h1" stroke="#e6faff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  </pattern>
+  <path id="star" d="M0-11 1 0 8 1 1 2 0 13-1 2-8 1-1 0Z" fill="#fff3c9"/>
+  <path id="tree" d="M0 0l-4 18 2-1-5 15 3-2-7 14 6-2-10 16 7-3-11 18 16-4v14h6V69l16 4-11-18 7 3-10-16 6 2-7-14 3 2-5-15 2 1z"/>
+  <g id="row"><use href="#tree" transform="translate(0 28) scale(.7)"/><use href="#tree" x="20"/><use href="#tree" transform="translate(36 18) scale(.85)"/><use href="#tree" transform="translate(55 38) scale(.6)"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h400v600H0z"/>
+ <path fill="url(#dust)" d="M0 0h400v265H0z"/>
+ <circle cx="238" cy="207" r="197" fill="url(#moon)" opacity=".56"/>
+ <g stroke="#ffe8ab" fill="none" stroke-width="1" opacity=".62">
+  <circle cx="238" cy="207" r="129"/><circle cx="238" cy="207" r="121" stroke-dasharray="2 10"/>
+  <path d="M238 48v39M205 82l-5-17m77 19 5-17"/>
+ </g>
+ <circle cx="238" cy="207" r="93" fill="url(#shine)"/>
+ <use href="#star" x="238" y="55"/><use href="#star" x="87" y="142"/><use href="#star" x="319" y="104"/>
+ <path d="M246 21 135 83l108-63zM148 100l-41 27 39-28z" fill="#ffe8b3"/>
+ <path fill="#f8c799" opacity=".67" d="m0 187 82 9 43-3 86 6-155 1-56-4zm400-39-131 21 77-3 54-7zm0 45-69 18-84 5 100 2 53-8z"/>
+ <path fill="#b37e75" d="m0 267 63-28 24 12 42-18 33 29 50-18 27 15 40-19 33 9 65-34 23 9v184H0z"/>
+ <path fill="#476570" d="m0 203 57 40 11-6 25 22 13-2 37 21 32-10 39 34 47-23 36-5 73-49 30-4v171H0z"/>
+ <path fill="#29485c" d="m0 252 30-8 29 23 14-1 37 22 32 4 69 35 54-6 28-21 36 1 47-34 24 3v160H0z"/>
+ <g fill="#193345">
+  <use href="#row" transform="translate(0 222) scale(1.37 1.13)"/>
+  <use href="#row" transform="translate(76 267) scale(1.2 .86)"/>
+  <use href="#row" transform="translate(306 247) scale(1.62)"/>
+  <path d="M0 255l138 70 94 20 168-52v155H0z"/>
+ </g>
+ <g fill="#183245">
+  <path d="M164 306v-64h24v-19h14v-49h25v46h11v-17h16v32h25v69z"/>
+  <path d="m194 176 14-21 6-50 6 49 13 22zm40 28 12-43 13 43zm-78 40 20-38 18 38zm101-10 14-30 15 30z"/>
+  <path fill="#294759" d="m215 113 12 62h-12zm-2 64h14v46h-14zm33-13v39h11zm9 72v39h14v-39z"/>
+  <path d="M193 231h49v76h-49zm-11 5 36-34 35 34z"/>
+  <path fill="#ffd581" d="M208 182h3v12h-3zm10 0h3v12h-3zm26 31h3v5h-3zm-70 35h3v12h-3zm23-5h3v10h-3zm10 0h3v10h-3zm10 0h3v10h-3zm10 0h3v10h-3zm41-3h3v10h-3zm-59 36q6-14 12 0v18h-12z"/>
+  <g fill="none" stroke="#1c3544" stroke-width="2">
+   <path d="M263 147q7-1 10 3 3-5 10-5m-25-12q4-1 6 2 2-3 7-3m18 36q4-1 7 2 3-4 8-4m-165 19q6-1 9 2 3-5 9-5"/>
+  </g>
+ </g>
+ <g fill="url(#cliff)">
+  <path d="m0 299 92 31 51-37 36-11 47 6 45-23 32 12 24 29 73-42v336H0z"/>
+  <use href="#row" transform="translate(-5 211) scale(1.7 2.25)"/>
+  <use href="#row" transform="translate(306 184) scale(1.8 2.25)"/>
+ </g>
+ <path fill="#375063" d="m218 290-44 20 32-3-57 54 97-61-35 2z" opacity=".46"/>
+ <path fill="#0a1a29" d="m0 331 119 51 116-24 165-51v293H0z"/>
+</svg>

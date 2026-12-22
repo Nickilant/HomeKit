@@ -1,5 +1,6 @@
 {% if item.cover %}
 <img class="poster" src="{% url 'media' item.pk 'cover' %}" loading="lazy" alt="">
 {% else %}
-<div class="poster generated tone-{{ item.pk|divisibleby:2|yesno:'cool,warm' }}"><svg><use href="{% if item.movie %}#film{% else %}#book{% endif %}"/></svg><strong>{{ item.title|truncatechars:60 }}</strong></div>
+<div class="poster generated {% if item.movie %}cinema{% else %}novel{% endif %}"
+     data-variant="{{ item.pk|stringformat:'s'|last }}" aria-hidden="true"></div>
 {% endif %}

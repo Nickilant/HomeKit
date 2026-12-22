@@ -76,6 +76,19 @@ class LibraryTests(TestCase):
         strict = Client(enforce_csrf_checks=True)
         self.assertEqual(strict.post("/movies/add/", {}).status_code, 403)
 
+    def test_titles_only_inside_cards(self):
+        for kind in ("books", "movies"):
+            for custom_cover in (False, True):
+                title = f"Утро {kind} {int(custom_cover)}"
+                Item.objects.create(
+                    title=title, kind=kind, source="demo.txt" if kind == "books" else "film.mp4",
+                    cover="covers/one.jpg" if custom_cover else "",
+                )
+                response = self.client.get(f"/{kind}/")
+                self.assertContains(response, f"<h2>{title}</h2>", count=1, html=True)
+                self.assertNotContains(response, f"<h3>{title}</h3>", html=True)
+                self.assertNotContains(response, f"<strong>{title}</strong>", html=True)
+
     def test_upload_filter_edit_delete(self):
         book = self.add_book()
         self.assertEqual(book.genres.count(), 2)

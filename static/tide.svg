@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+ <defs>
+  <linearGradient id="air" x2="0" y2=".7"><stop stop-color="#13343e"/><stop offset=".38" stop-color="#4c9392"/><stop offset=".6" stop-color="#f6c686"/><stop offset="1" stop-color="#081f32"/></linearGradient>
+  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#58857a"/><stop offset=".32" stop-color="#135460"/><stop offset="1" stop-color="#081725"/></linearGradient>
+  <linearGradient id="sail" x2=".5" y2="1"><stop stop-color="#ffefbc"/><stop offset="1" stop-color="#e69256"/></linearGradient>
+  <path id="bird" d="M0 0q8-1 13 5 5-8 16-9" stroke="#2c424a" stroke-width="2.5" fill="none"/>
+  <path id="wave" d="M0 0q31-14 72 0-29-7-72 0"/>
+ </defs>
+ <path fill="url(#air)" d="M0 0h400v600H0z"/>
+ <circle cx="235" cy="175" r="98" fill="#ffe2a1"/>
+ <circle cx="235" cy="175" r="112" fill="none" stroke="#fff3c3" opacity=".62"/>
+ <path fill="#fff5c3" opacity=".52" d="m0 107 89 13 65-1 70 9-121-1-103-4zm400 35-57 2-75 12-64 4 196-4zm0 25-99 4 99 3z"/>
+ <g fill="none"><use href="#bird" x="78" y="103"/><use href="#bird" x="122" y="88"/><use href="#bird" transform="translate(101 67) scale(.7)"/><use href="#bird" transform="translate(290 118) scale(.68)"/></g>
+ <path fill="#ce946d" d="M0 158l52 7 52 29 44-2 18 6 35 32 63-25 29 1 25-19 51 5 31-12v89H0z"/>
+ <path fill="#57817d" d="M0 159l41 9 44 39 37-1 65 22 68 6 38-6 17-17 32-4 58-45v104H0z"/>
+ <path fill="#31596a" d="M0 163l32 10 24 27 30 9 23 24 32 4 31 34H0zm400 21-37 13-11 14-37 22-54 11 139 15z"/>
+ <path fill="url(#sea)" d="M0 244h400v356H0z"/>
+ <path fill="#ffd590" d="m130 248 131 1-20 3h-72zm37 10 134-3-18 4-60 1 41 3-64 2zm42 19 43-8 55 4-49 1 10 3-62 2zm-24 8 86-2-58 9zm56 14 35-7 43 1-5 3-73 5z"/>
+ <g fill="#b0cda8"><use href="#wave" x="21" y="273"/><use href="#wave" x="110" y="302"/><use href="#wave" x="305" y="288"/><use href="#wave" x="229" y="319"/></g>
+ <path fill="#102236" d="m122 288 125-15-20 18-91 8zM203 147h4v141h-4z"/>
+ <path fill="url(#sail)" d="M198 149 136 278l62-6z"/>
+ <path fill="#263c4c" d="m212 174 4 94 34-5z"/>
+ <path fill="#f6a96e" d="m207 148-25 6 25 3z"/>
+ <path fill="#133d50" d="M0 317q65-35 153-11t247-7v301H0z"/>
+ <path fill="#112938" d="M0 313q46 50 174 26t226-10v271H0z"/>
+ <path fill="#0b1c2e" d="M0 361q89-25 201 2t199-6v243H0z"/>
+</svg>
